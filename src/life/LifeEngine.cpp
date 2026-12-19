@@ -39,3 +39,22 @@ int LifeEngine::countNeighbors(const BitVector& field, int row, int col) const {
     }
     return neighbors;
 }
+
+void LifeEngine::stepInto(const BitVector& src, BitVector& dst) const {
+    validate(src);
+    dst.assign(static_cast<std::size_t>(size()), 0);
+    for (int row = 0; row < height_; ++row) {
+        for (int col = 0; col < width_; ++col) {
+            const int neighbors = countNeighbors(src, row, col);
+            const std::uint8_t alive = src[static_cast<std::size_t>(index(row, col))];
+            const bool nextAlive = (neighbors == 3) || (alive != 0 && neighbors == 2);
+            dst[static_cast<std::size_t>(index(row, col))] = nextAlive ? 1 : 0;
+        }
+    }
+}
+
+BitVector LifeEngine::step(const BitVector& field) const {
+    BitVector next;
+    stepInto(field, next);
+    return next;
+}

@@ -10,7 +10,6 @@ compile_commands.json
 *.obj
 *.a
 *.dll
-results/*.csv
 results_debug/
 __pycache__/
 .idea/

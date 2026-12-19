@@ -11,5 +11,6 @@ compile_commands.json
 *.a
 *.dll
 results/*.csv
+results_debug/
 __pycache__/
 .idea/

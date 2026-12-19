@@ -22,6 +22,10 @@ void LifeEngine::validate(const BitVector& field) const {
 
 int LifeEngine::countNeighbors(const BitVector& field, int row, int col) const {
     validate(field);
+    return countNeighborsUnchecked(field, row, col);
+}
+
+int LifeEngine::countNeighborsUnchecked(const BitVector& field, int row, int col) const {
     int neighbors = 0;
     for (int dRow = -1; dRow <= 1; ++dRow) {
         const int nRow = row + dRow;
@@ -47,7 +51,7 @@ void LifeEngine::stepInto(const BitVector& src, BitVector& dst) const {
     dst.assign(static_cast<std::size_t>(size()), 0);
     for (int row = 0; row < height_; ++row) {
         for (int col = 0; col < width_; ++col) {
-            const int neighbors = countNeighbors(src, row, col);
+            const int neighbors = countNeighborsUnchecked(src, row, col);
             const std::uint8_t alive = src[static_cast<std::size_t>(index(row, col))];
             const bool nextAlive = (neighbors == 3) || (alive != 0 && neighbors == 2);
             dst[static_cast<std::size_t>(index(row, col))] = nextAlive ? 1 : 0;

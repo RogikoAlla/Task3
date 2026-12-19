@@ -16,6 +16,7 @@ public:
     void validate(const BitVector& field) const;
 
     int countNeighbors(const BitVector& field, int row, int col) const;
+    int countNeighborsUnchecked(const BitVector& field, int row, int col) const;
     BitVector step(const BitVector& field) const;
     void stepInto(const BitVector& src, BitVector& dst) const;
     BitVector advance(const BitVector& field, int steps) const;

@@ -25,6 +25,9 @@ add_library(ga_core
 target_include_directories(ga_core PUBLIC include)
 target_link_libraries(ga_core PUBLIC life_survival)
 
+add_executable(ga_life src/main.cpp)
+target_link_libraries(ga_life PRIVATE ga_core)
+
 add_executable(test_life tests/test_life.cpp)
 target_link_libraries(test_life PRIVATE life_engine)
 

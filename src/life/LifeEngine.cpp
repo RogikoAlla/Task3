@@ -58,3 +58,36 @@ BitVector LifeEngine::step(const BitVector& field) const {
     stepInto(field, next);
     return next;
 }
+
+BitVector LifeEngine::advance(const BitVector& field, int steps) const {
+    if (steps < 0) {
+        throw std::invalid_argument("Число шагов автомата не может быть отрицательным");
+    }
+    BitVector current = field;
+    BitVector next;
+    validate(current);
+    for (int i = 0; i < steps; ++i) {
+        stepInto(current, next);
+        current.swap(next);
+    }
+    return current;
+}
+
+int LifeEngine::countLive(const BitVector& field) const {
+    validate(field);
+    int live = 0;
+    for (std::uint8_t cell : field) {
+        live += cell;
+    }
+    return live;
+}
+
+bool LifeEngine::equals(const BitVector& a, const BitVector& b) const {
+    validate(a);
+    validate(b);
+    return a == b;
+}
+
+bool LifeEngine::isStationary(const BitVector& field) const {
+    return equals(field, step(field));
+}

@@ -8,3 +8,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
+
+add_library(life_engine src/life/LifeEngine.cpp)
+target_include_directories(life_engine PUBLIC include)
+
+add_executable(test_life tests/test_life.cpp)
+target_link_libraries(test_life PRIVATE life_engine)
+
+enable_testing()
+add_test(NAME life_engine COMMAND test_life)

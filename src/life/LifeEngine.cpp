@@ -1,5 +1,7 @@
 #include "life/LifeEngine.hpp"
 
+#include <fstream>
+#include <sstream>
 #include <stdexcept>
 
 LifeEngine::LifeEngine(int width, int height) : width_(width), height_(height) {
@@ -90,4 +92,61 @@ bool LifeEngine::equals(const BitVector& a, const BitVector& b) const {
 
 bool LifeEngine::isStationary(const BitVector& field) const {
     return equals(field, step(field));
+}
+
+std::string LifeEngine::toMatrix(const BitVector& field) const {
+    validate(field);
+    std::ostringstream out;
+    for (int row = 0; row < height_; ++row) {
+        for (int col = 0; col < width_; ++col) {
+            out << (field[static_cast<std::size_t>(index(row, col))] ? 'X' : '-');
+        }
+        out << '\n';
+    }
+    return out.str();
+}
+
+void LifeEngine::saveMatrix(const std::string& path, const BitVector& field) const {
+    std::ofstream file(path);
+    if (!file) {
+        throw std::invalid_argument("Не удалось записать файл матрицы: " + path);
+    }
+    file << toMatrix(field);
+}
+
+BitVector LifeEngine::loadMatrix(const std::string& path) const {
+    std::ifstream file(path);
+    if (!file) {
+        throw std::invalid_argument("Не удалось прочитать файл матрицы: " + path);
+    }
+
+    BitVector field;
+    field.reserve(static_cast<std::size_t>(size()));
+    std::string line;
+    int rows = 0;
+    while (std::getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        if (line.empty()) {
+            continue;
+        }
+        if (static_cast<int>(line.size()) != width_) {
+            throw std::invalid_argument("Ширина строки матрицы не совпадает с шириной поля");
+        }
+        for (char cell : line) {
+            if (cell == 'X' || cell == 'x') {
+                field.push_back(1);
+            } else if (cell == '-') {
+                field.push_back(0);
+            } else {
+                throw std::invalid_argument("Матрица должна состоять только из символов '-' и 'X'");
+            }
+        }
+        ++rows;
+    }
+    if (rows != height_) {
+        throw std::invalid_argument("Число строк матрицы не совпадает с высотой поля");
+    }
+    return field;
 }

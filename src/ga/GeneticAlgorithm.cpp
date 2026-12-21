@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// Проверяет параметры и забирает операции во владение алгоритма.
 GeneticAlgorithm::GeneticAlgorithm(std::unique_ptr<Selection> selection,
                                    std::unique_ptr<Crossover> crossover,
                                    std::unique_ptr<Mutation> mutation,
@@ -38,6 +39,7 @@ GeneticAlgorithm::GeneticAlgorithm(std::unique_ptr<Selection> selection,
     }
 }
 
+// Создаёт популяцию: каждая клетка жива с заданной вероятностью.
 void GeneticAlgorithm::initPopulation(std::mt19937& rng) {
     std::bernoulli_distribution live(initLiveProbability_);
     population_.assign(static_cast<std::size_t>(populationSize_),
@@ -49,6 +51,7 @@ void GeneticAlgorithm::initPopulation(std::mt19937& rng) {
     }
 }
 
+// Считает функцию выживаемости для каждой особи текущей популяции.
 void GeneticAlgorithm::evaluatePopulation() {
     evaluations_.resize(population_.size());
     for (std::size_t i = 0; i < population_.size(); ++i) {
@@ -56,6 +59,7 @@ void GeneticAlgorithm::evaluatePopulation() {
     }
 }
 
+// Запоминает лучшее корректное решение. Некорректные особи пропускаются.
 void GeneticAlgorithm::updateBest() {
     for (std::size_t i = 0; i < population_.size(); ++i) {
         const Evaluation& evaluation = evaluations_[i];
@@ -71,6 +75,7 @@ void GeneticAlgorithm::updateBest() {
     }
 }
 
+// Собирает следующее поколение: выбор родителей, скрещивание, мутация.
 void GeneticAlgorithm::makeNextPopulation(std::mt19937& rng, double pmut) {
     std::vector<double> survival(evaluations_.size());
     for (std::size_t i = 0; i < evaluations_.size(); ++i) {
@@ -85,6 +90,7 @@ void GeneticAlgorithm::makeNextPopulation(std::mt19937& rng, double pmut) {
     std::vector<BitVector> next;
     next.reserve(population_.size());
     for (int i = 0; i < populationSize_; i += 2) {
+        // Берём пару родителей, копируем их и получаем двух потомков.
         BitVector first = population_[static_cast<std::size_t>(parents[static_cast<std::size_t>(i)])];
         BitVector second = population_[static_cast<std::size_t>(parents[static_cast<std::size_t>(i + 1)])];
         crossover_->apply(first, second, rng);
@@ -96,6 +102,7 @@ void GeneticAlgorithm::makeNextPopulation(std::mt19937& rng, double pmut) {
     population_.swap(next);
 }
 
+// Главный цикл: оценка, запоминание лучшего, смена поколения, проверка останова.
 GaResult GeneticAlgorithm::run(std::mt19937& rng, double pmut) {
     foundValid_ = false;
     bestCriterion_ = 0;
@@ -115,6 +122,7 @@ GaResult GeneticAlgorithm::run(std::mt19937& rng, double pmut) {
         const int previousBest = bestCriterion_;
         updateBest();
         ++generations;
+        // Если лучший критерий улучшился, счётчик стагнации сбрасывается.
         if (foundValid_ && (!hadValid || bestCriterion_ < previousBest)) {
             stagnation = 0;
         } else {

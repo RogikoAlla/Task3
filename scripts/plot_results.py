@@ -11,6 +11,7 @@ RESULTS = ROOT / "results"
 PLOTS = RESULTS / "plots"
 
 
+# Читает CSV одной серии: время и критерий каждого прогона.
 def read_series(series: int) -> list[tuple[float, float]]:
     path = RESULTS / f"series_{series}.csv"
     rows: list[tuple[float, float]] = []
@@ -23,6 +24,7 @@ def read_series(series: int) -> list[tuple[float, float]]:
     return rows
 
 
+# Считает стабильность, качество, время и строит три графика от i.
 def main() -> None:
     xs = list(range(10))
     stability: list[float] = []
@@ -37,9 +39,9 @@ def main() -> None:
             rows = read_series(series)
             criteria = [criterion for _, criterion in rows]
             seconds = [value for value, _ in rows]
-            series_stability = max(criteria) - min(criteria)
-            series_quality = min(criteria)
-            series_cost = max(seconds)
+            series_stability = max(criteria) - min(criteria)  # разброс критерия
+            series_quality = min(criteria)                    # лучший критерий
+            series_cost = max(seconds)                        # максимум времени
             pmut = 0.0004 * (1.5 ** series)
             stability.append(series_stability)
             quality.append(series_quality)
@@ -56,6 +58,7 @@ def main() -> None:
 
     PLOTS.mkdir(parents=True, exist_ok=True)
 
+    # Рисует один график и сохраняет его в файл.
     def save_plot(values: list[float], ylabel: str, title: str, filename: str) -> None:
         plt.figure(figsize=(8, 4.5))
         plt.plot(xs, values, marker="o")

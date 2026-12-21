@@ -1,3 +1,4 @@
+#include "console/Utf8Console.hpp"
 #include "life/LifeEngine.hpp"
 
 #include <cstdio>
@@ -9,6 +10,7 @@ namespace {
 
 int gFails = 0;
 
+// Если условие ложно, печатает сообщение и увеличивает счётчик ошибок.
 void expect(bool condition, const std::string& message) {
     if (!condition) {
         std::cerr << "FAIL: " << message << '\n';
@@ -16,18 +18,22 @@ void expect(bool condition, const std::string& message) {
     }
 }
 
+// Создаёт пустое поле нужного размера.
 BitVector emptyField(const LifeEngine& engine) {
     return BitVector(static_cast<std::size_t>(engine.size()), 0);
 }
 
+// Ставит значение в клетку (row, col).
 void setCell(BitVector& field, const LifeEngine& engine, int row, int col, std::uint8_t value) {
     field[static_cast<std::size_t>(engine.index(row, col))] = value;
 }
 
+// Читает значение клетки (row, col).
 std::uint8_t getCell(const BitVector& field, const LifeEngine& engine, int row, int col) {
     return field[static_cast<std::size_t>(engine.index(row, col))];
 }
 
+// Ставит планер из задания, начиная с клетки (row, col).
 void placeGlider(BitVector& field, const LifeEngine& engine, int row, int col) {
     // Форма из задания:
     // -X-
@@ -42,10 +48,13 @@ void placeGlider(BitVector& field, const LifeEngine& engine, int row, int col) {
 
 }  // namespace
 
+// Проверяет шаг автомата, известные фигуры, границы и чтение матрицы.
 int main() {
+    enableUtf8Console();
     LifeEngine engine(8, 8);
 
     {
+        // Мигалка: три клетки в ряд через шаг становятся столбцом.
         BitVector field = emptyField(engine);
         setCell(field, engine, 3, 2, 1);
         setCell(field, engine, 3, 3, 1);
@@ -61,6 +70,7 @@ int main() {
     }
 
     {
+        // Блок 2x2 не должен меняться.
         BitVector field = emptyField(engine);
         setCell(field, engine, 2, 2, 1);
         setCell(field, engine, 2, 3, 1);
@@ -71,6 +81,7 @@ int main() {
     }
 
     {
+        // Планер из задания за 4 шага сдвигается вниз и влево.
         BitVector field = emptyField(engine);
         placeGlider(field, engine, 1, 3);
         expect(!engine.isStationary(field), "планер нестационарен");
@@ -81,6 +92,7 @@ int main() {
     }
 
     {
+        // Блок в углу остаётся блоком: внешних соседей нет.
         LifeEngine border(6, 6);
         BitVector field = emptyField(border);
         setCell(field, border, 0, 0, 1);
@@ -92,6 +104,7 @@ int main() {
     }
 
     {
+        // Мигалка на верхней границе не получает соседей сверху.
         LifeEngine border(6, 6);
         BitVector field = emptyField(border);
         setCell(field, border, 0, 2, 1);
@@ -104,6 +117,7 @@ int main() {
     }
 
     {
+        // Планер должен дойти до края и не получить клетки из-за границы.
         LifeEngine border(10, 10);
         BitVector field = emptyField(border);
         placeGlider(field, border, 4, 4);
@@ -126,6 +140,7 @@ int main() {
     }
 
     {
+        // Матрица планера должна совпасть с примером из задания и читаться обратно.
         LifeEngine io(3, 3);
         BitVector field = emptyField(io);
         placeGlider(field, io, 0, 0);
@@ -139,6 +154,7 @@ int main() {
     }
 
     {
+        // Неверная длина конфигурации должна дать исключение.
         bool threw = false;
         try {
             engine.validate(BitVector(3, 0));

@@ -1,3 +1,4 @@
+#include "console/Utf8Console.hpp"
 #include "life/LifeEngine.hpp"
 
 #include <chrono>
@@ -12,6 +13,7 @@
 
 namespace {
 
+// Ставит курсор в левый верхний угол, чтобы кадр рисовался на том же месте.
 void moveCursorHome() {
 #ifdef _WIN32
     HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -24,6 +26,7 @@ void moveCursorHome() {
 #endif
 }
 
+// Прячет курсор, чтобы он не мигал поверх поля.
 void hideCursor() {
 #ifdef _WIN32
     HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -37,6 +40,7 @@ void hideCursor() {
 #endif
 }
 
+// Возвращает курсор после окончания показа.
 void showCursor() {
 #ifdef _WIN32
     HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -52,7 +56,9 @@ void showCursor() {
 
 }  // namespace
 
+// Показывает 100 шагов автомата на сохранённом решении, 2 кадра в секунду.
 int main(int argc, char** argv) {
+    enableUtf8Console();
     try {
         if (argc < 2) {
             throw std::invalid_argument("Использование: life_vis <файл_решения> [--width N] [--height N] [--steps N]");
@@ -88,7 +94,7 @@ int main(int argc, char** argv) {
             std::cout << "Шаг " << step << " из " << steps << "   \n";
             std::cout << engine.toMatrix(field) << std::flush;
             if (step < steps) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));  // 2 кадра в секунду
                 field = engine.step(field);
             }
         }

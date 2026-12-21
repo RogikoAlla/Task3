@@ -1,3 +1,4 @@
+﻿# Запускает все 10 серий исследования подряд.
 param(
     [string]$Exe = ".\build\ga_life.exe",
     [string]$OutDir = ".\results",

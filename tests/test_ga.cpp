@@ -1,3 +1,4 @@
+#include "console/Utf8Console.hpp"
 #include "ga/GeneticAlgorithm.hpp"
 #include "ga/LifeSurvival.hpp"
 #include "ga/OnePointCrossover.hpp"
@@ -13,6 +14,7 @@ namespace {
 
 int gFails = 0;
 
+// Если условие ложно, печатает сообщение и увеличивает счётчик ошибок.
 void expect(bool condition, const std::string& message) {
     if (!condition) {
         std::cerr << "FAIL: " << message << '\n';
@@ -22,10 +24,13 @@ void expect(bool condition, const std::string& message) {
 
 }  // namespace
 
+// Проверяет операции варианта 3 и короткий запуск ГА на маленьком поле.
 int main() {
+    enableUtf8Console();
     std::mt19937 rng(12345);
 
     {
+        // S1 должен вернуть столько же индексов, сколько особей, и все индексы допустимы.
         RandomSelection selection;
         const std::vector<double> survival = {1.0, 2.0, 3.0, 4.0};
         const std::vector<int> parents = selection.select(survival, rng);
@@ -36,6 +41,7 @@ int main() {
     }
 
     {
+        // При вероятности 1 скрещивание обязано обменять хвосты.
         OnePointCrossover crossover(1.0);
         BitVector first(8, 0);
         BitVector second(8, 1);
@@ -50,6 +56,7 @@ int main() {
     }
 
     {
+        // M3 не должна менять длину особи и значения клеток.
         TailReverseMutation mutation;
         BitVector individual = {0, 0, 0, 1, 1, 1};
         mutation.apply(individual, 1.0 / 6.0, rng);
@@ -60,6 +67,7 @@ int main() {
     }
 
     {
+        // Короткий запуск на поле 8x8: должно найтись корректное решение.
         LifeEngine engine(8, 8);
         GeneticAlgorithm ga(std::make_unique<RandomSelection>(),
                             std::make_unique<OnePointCrossover>(),

@@ -1,4 +1,5 @@
-﻿param(
+﻿# Запускает одну серию: несколько прогонов ГА с одним и тем же Pmut.
+param(
     [Parameter(Mandatory = $true)]
     [int]$Series,
     [string]$Exe = ".\build\ga_life.exe",
@@ -21,7 +22,7 @@ if (-not (Test-Path $Exe)) {
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-$pmut = 0.0004 * [math]::Pow(1.5, $Series)
+$pmut = 0.0004 * [math]::Pow(1.5, $Series)  # Pmut(i) = 0.0004 * 1.5^i
 $csvPath = Join-Path $OutDir ("series_{0}.csv" -f $Series)
 "run,seconds,criterion" | Set-Content -Encoding ascii $csvPath
 
@@ -37,7 +38,7 @@ for ($run = 1; $run -le $Runs; $run++) {
         "--stagnation", $Stagnation,
         "--outdir", $OutDir
     )
-    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()  # время меряет сценарий
     $criterion = & $Exe @args
     $timer.Stop()
     if ($LASTEXITCODE -ne 0) {

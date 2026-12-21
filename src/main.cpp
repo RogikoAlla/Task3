@@ -1,3 +1,4 @@
+#include "console/Utf8Console.hpp"
 #include "ga/GeneticAlgorithm.hpp"
 #include "ga/LifeSurvival.hpp"
 #include "ga/OnePointCrossover.hpp"
@@ -17,6 +18,7 @@
 
 namespace {
 
+// Параметры одного запуска. Часть из них нужна только для отладки.
 struct Options {
     int series = -1;
     int run = -1;
@@ -31,6 +33,7 @@ struct Options {
     unsigned seed = 0;
 };
 
+// Переводит строку в целое число или бросает ошибку.
 int parseInt(const std::string& value, const std::string& name) {
     try {
         return std::stoi(value);
@@ -39,6 +42,7 @@ int parseInt(const std::string& value, const std::string& name) {
     }
 }
 
+// Переводит строку в вещественное число или бросает ошибку.
 double parseDouble(const std::string& value, const std::string& name) {
     try {
         return std::stod(value);
@@ -47,6 +51,7 @@ double parseDouble(const std::string& value, const std::string& name) {
     }
 }
 
+// Разбирает аргументы командной строки.
 Options parseArgs(int argc, char** argv) {
     Options options;
     for (int i = 1; i < argc; ++i) {
@@ -88,11 +93,12 @@ Options parseArgs(int argc, char** argv) {
         throw std::invalid_argument("Параметр --run должен быть положительным");
     }
     if (options.pmut < 0.0) {
-        options.pmut = kPmutInit * std::pow(1.5, options.series);
+        options.pmut = kPmutInit * std::pow(1.5, options.series);  // Pmut(i) = 0.0004 * 1.5^i
     }
     return options;
 }
 
+// Собирает новое зерно, чтобы запуски не повторяли одну случайную последовательность.
 unsigned makeSeed(const Options& options) {
     if (options.hasSeed) {
         return options.seed;
@@ -103,6 +109,7 @@ unsigned makeSeed(const Options& options) {
     return device() ^ now ^ static_cast<unsigned>(options.series * 1009 + options.run * 9176);
 }
 
+// Собирает имя файла матрицы: series_i_run_n_sol.txt или series_i_run_n_sol_after100.txt.
 std::string matrixName(const Options& options, const std::string& suffix) {
     return options.outdir + "/series_" + std::to_string(options.series) + "_run_" +
            std::to_string(options.run) + suffix;
@@ -110,7 +117,9 @@ std::string matrixName(const Options& options, const std::string& suffix) {
 
 }  // namespace
 
+// Один запуск ГА: оценка, сохранение матриц, вывод критерия.
 int main(int argc, char** argv) {
+    enableUtf8Console();
     try {
         const Options options = parseArgs(argc, argv);
         std::filesystem::create_directories(options.outdir);
@@ -120,7 +129,8 @@ int main(int argc, char** argv) {
         std::cerr << "seed=" << seed << " pmut=" << options.pmut << '\n';
 
         LifeEngine engine(options.width, options.height);
-        const int penalty = engine.size() * 4;
+        const int penalty = engine.size() * 4;  // штраф больше максимума живых клеток
+        // Собираем вариант 3: S1, C1, M3.
         GeneticAlgorithm ga(std::make_unique<RandomSelection>(),
                             std::make_unique<OnePointCrossover>(),
                             std::make_unique<TailReverseMutation>(),
@@ -141,7 +151,7 @@ int main(int argc, char** argv) {
 
         engine.saveMatrix(matrixName(options, "_sol.txt"), result.bestIndividual);
         engine.saveMatrix(matrixName(options, "_sol_after100.txt"), result.bestAfterSteps);
-        std::cout << result.bestCriterion << '\n';
+        std::cout << result.bestCriterion << '\n';  // сценарий читает это число
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

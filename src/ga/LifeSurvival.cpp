@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// Запоминает движок, число шагов и штраф. Штраф должен быть больше максимума живых клеток.
 LifeSurvival::LifeSurvival(LifeEngine engine, int steps, int penalty)
     : engine_(std::move(engine)), steps_(steps), penalty_(penalty) {
     if (steps_ < 0) {
@@ -13,6 +14,7 @@ LifeSurvival::LifeSurvival(LifeEngine engine, int steps, int penalty)
     }
 }
 
+// Прогоняет автомат, считает критерий и при необходимости добавляет штраф.
 Evaluation LifeSurvival::evaluate(const BitVector& individual) const {
     Evaluation result;
     result.afterSteps = engine_.advance(individual, steps_);
@@ -20,7 +22,7 @@ Evaluation LifeSurvival::evaluate(const BitVector& individual) const {
     result.valid = !engine_.isStationary(result.afterSteps);
     result.survival = static_cast<double>(result.criterion);
     if (!result.valid) {
-        result.survival += static_cast<double>(penalty_);
+        result.survival += static_cast<double>(penalty_);  // стационарное решение ухудшаем
     }
     return result;
 }
